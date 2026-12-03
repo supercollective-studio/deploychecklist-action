@@ -1,0 +1,71 @@
+name: 'Deploy Checklist Launch Gate'
+author: 'Super Collective'
+description: 'Catch accidental noindex, broken OG cards, redirect loops, and missing security headers on every preview deploy.'
+branding:
+  icon: 'shield'
+  color: 'blue'
+
+inputs:
+  url:
+    description: 'Live, preview, or staging URL to scan (e.g. Vercel or Cloudflare Pages preview URL).'
+    required: true
+  fail-on:
+    description: 'Threshold that fails the CI check: fail (default), warn, or none.'
+    required: false
+    default: 'fail'
+  preview:
+    description: 'Preview-deploy preset. Skips domain-expiry automatically unless tools is explicitly set.'
+    required: false
+    default: 'false'
+  tools:
+    description: 'Optional comma-separated subset of checkers to run (redirects, robots, sitemap, open-graph, twitter-card, favicon, security-headers, meta-tags, noindex, canonical, domain-expiry).'
+    required: false
+    default: ''
+  skip:
+    description: 'Optional comma-separated checkers to skip (e.g. domain-expiry,sitemap).'
+    required: false
+    default: ''
+  ignore:
+    description: 'Optional comma-separated finding IDs to silence (e.g. header-noindex on Vercel/Cloudflare preview hosts).'
+    required: false
+    default: ''
+  headers:
+    description: 'Optional newline-separated "Header-Name: value" pairs sent strictly to the target origin (e.g. Vercel Deployment Protection bypass or Cloudflare Access service tokens).'
+    required: false
+    default: ''
+  allow-local:
+    description: 'Set to true when scanning a local server inside the runner (e.g. http://localhost:3000).'
+    required: false
+    default: 'false'
+  timeout-ms:
+    description: 'Whole-scan timeout in milliseconds (1000-300000).'
+    required: false
+    default: '30000'
+  comment:
+    description: 'Post or update a single Launch Gate summary comment on the pull request.'
+    required: false
+    default: 'true'
+  github-token:
+    description: 'GitHub token used to upsert the PR comment (requires pull-requests: write).'
+    required: false
+    default: ${{ github.token }}
+
+outputs:
+  status:
+    description: 'Overall gate status: pass or fail.'
+  failures:
+    description: 'Number of active failure findings.'
+  warnings:
+    description: 'Number of active warning findings.'
+  passed:
+    description: 'Number of passed checks.'
+  errors:
+    description: 'Number of checkers that failed to complete.'
+  report-url:
+    description: 'Link to open the target URL in the interactive deploychecklist.dev scanner.'
+  json:
+    description: 'Full JSON payload containing both evaluation summary and raw scan results.'
+
+runs:
+  using: 'node20'
+  main: 'action/dist/index.mjs'
