@@ -89,7 +89,7 @@ Custom headers passed via `headers` are attached **strictly when the request mat
 Run the exact same engine locally or in any CI system:
 
 ```sh
-npx @supercollective/deploychecklist https://example.com
+npx deploychecklist https://example.com
 ```
 
 Full docs and Team/Org early access: [deploychecklist.dev/ci/](https://deploychecklist.dev/ci/)
